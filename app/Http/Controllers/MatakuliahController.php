@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Matakuliah;
 use App\Models\Jurusan;
 use Illuminate\Http\Request;
+use App\Exports\MatakuliahExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class MatakuliahController extends Controller
 {
@@ -47,4 +50,23 @@ class MatakuliahController extends Controller
         Matakuliah::destroy($id);
         return redirect('/matakuliah')->with('success', 'Data berhasil dihapus');
     }
+    public function exportExcel()
+{
+    return Excel::download(
+        new MatakuliahExport(),
+        'data_matakuliah.xlsx'
+    );
+}
+
+public function exportPdf()
+{
+    $matakuliah = Matakuliah::with('jurusan')->get();
+
+    $pdf = Pdf::loadView(
+        'matakuliah.pdf',
+        compact('matakuliah')
+    );
+
+    return $pdf->download('data_matakuliah.pdf');
+}
 }

@@ -17,20 +17,13 @@ class Jurusan extends Model
         'akreditasi'
     ];
 
-    // 🔥 FIX ROUTE BINDING
     public function getRouteKeyName()
     {
         return 'id_jurusan';
     }
 
-    // RELASI
     public function mahasiswa()
     {
         return $this->hasMany(Mahasiswa::class, 'id_jurusan');
-    }
-
-    public function matakuliah()
-    {
-        return $this->hasMany(Matakuliah::class, 'id_jurusan');
     }
 }

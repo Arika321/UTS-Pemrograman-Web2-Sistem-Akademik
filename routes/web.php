@@ -3,28 +3,17 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\JurusanController;
 use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\MatakuliahController;
 use App\Models\Jurusan;
 use App\Models\Mahasiswa;
 use App\Models\Matakuliah;
 
-/*
-|--------------------------------------------------------------------------
-| Redirect ke login
-|--------------------------------------------------------------------------
-*/
 Route::get('/', function () {
     return redirect('/login');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Route dengan AUTH
-|--------------------------------------------------------------------------
-*/
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
 
-    // ✅ DASHBOARD
+    // DASHBOARD
     Route::get('/dashboard', function () {
 
         $jurusan = Jurusan::withCount('mahasiswa')->get();
@@ -36,18 +25,16 @@ Route::middleware('auth')->group(function () {
             'namaJurusan' => $jurusan->pluck('nama_jurusan'),
             'jumlahMahasiswa' => $jurusan->pluck('mahasiswa_count'),
         ]);
-
     })->name('dashboard');
 
-    // ✅ CRUD (WAJIB DI LUAR DASHBOARD)
-    Route::resource('jurusan', JurusanController::class);
-    Route::resource('mahasiswa', MahasiswaController::class);
-    Route::resource('matakuliah', MatakuliahController::class);
+    // EXPORT JURUSAN
+    Route::get('/jurusan/excel', [JurusanController::class, 'exportExcel'])->name('jurusan.excel');
+    Route::get('/jurusan/pdf', [JurusanController::class, 'exportPdf'])->name('jurusan.pdf');
+
+    // EXPORT MAHASISWA
+    Route::get('/mahasiswa/excel', [MahasiswaController::class, 'exportExcel'])->name('mahasiswa.excel');
+    Route::get('/mahasiswa/pdf', [MahasiswaController::class, 'exportPdf'])->name('mahasiswa.pdf');
+
 });
 
-/*
-|--------------------------------------------------------------------------
-| Auth bawaan Laravel
-|--------------------------------------------------------------------------
-*/
 require __DIR__.'/auth.php';

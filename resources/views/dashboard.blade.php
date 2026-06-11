@@ -1,131 +1,92 @@
-@extends('layouts.app')
+<x-layouts.admin>
 
-@section('content')
-<div class="container fade-in">
+<div class="h-screen overflow-hidden bg-gray-100 p-5">
 
     <!-- HEADER -->
-    <div class="card-custom p-3 mb-3">
-        <h5 class="mb-1">📊 Dashboard</h5>
-        <small>Welcome, {{ auth()->user()->name }}</small>
+    <div class="mb-4">
+        <h1 class="text-xl font-bold text-gray-800">
+            Dashboard Sistem Akademik
+        </h1>
+        <p class="text-sm text-gray-500">
+            Overview Jurusan, Mahasiswa, dan Matakuliah
+        </p>
     </div>
 
-    <!-- STAT -->
-    <div class="row text-center mb-3">
-        <div class="col-md-4">
-            <div class="card-custom p-2">
-                <h5>{{ $totalJurusan }}</h5>
-                <small>Jurusan</small>
-            </div>
+    <!-- STAT CARD -->
+    <div class="grid grid-cols-3 gap-4 mb-4">
+
+        <div class="bg-white border-l-4 border-blue-500 rounded-lg shadow p-4">
+            <p class="text-gray-500 text-sm">Total Jurusan</p>
+            <p class="text-2xl font-bold text-blue-600">{{ $totalJurusan }}</p>
         </div>
-        <div class="col-md-4">
-            <div class="card-custom p-2">
-                <h5>{{ $totalMahasiswa }}</h5>
-                <small>Mahasiswa</small>
-            </div>
+
+        <div class="bg-white border-l-4 border-green-500 rounded-lg shadow p-4">
+            <p class="text-gray-500 text-sm">Total Mahasiswa</p>
+            <p class="text-2xl font-bold text-green-600">{{ $totalMahasiswa }}</p>
         </div>
-        <div class="col-md-4">
-            <div class="card-custom p-2">
-                <h5>{{ $totalMatakuliah }}</h5>
-                <small>Matakuliah</small>
-            </div>
+
+        <div class="bg-white border-l-4 border-purple-500 rounded-lg shadow p-4">
+            <p class="text-gray-500 text-sm">Total Matakuliah</p>
+            <p class="text-2xl font-bold text-purple-600">{{ $totalMatakuliah }}</p>
         </div>
+
     </div>
 
-    <!-- MENU -->
-    <div class="row mb-3">
-        <div class="col-md-4">
-            <a href="{{ route('jurusan.index') }}" class="menu-card">
-                <div class="card-custom p-2 text-center">🏫 Jurusan</div>
+    <!-- EXPORT -->
+    <div class="bg-white rounded-lg shadow p-4 mb-4">
+
+        <h2 class="text-sm font-bold text-gray-700 mb-3">
+            Export Data
+        </h2>
+
+        <div class="flex gap-2 flex-wrap text-xs">
+
+            <a href="{{ route('jurusan.excel') }}"
+               class="bg-green-500 text-white px-3 py-2 rounded">
+                Jurusan Excel
             </a>
-        </div>
-        <div class="col-md-4">
-            <a href="{{ route('mahasiswa.index') }}" class="menu-card">
-                <div class="card-custom p-2 text-center">🎓 Mahasiswa</div>
+
+            <a href="{{ route('jurusan.pdf') }}"
+               class="bg-red-500 text-white px-3 py-2 rounded">
+                Jurusan PDF
             </a>
-        </div>
-        <div class="col-md-4">
-            <a href="{{ route('matakuliah.index') }}" class="menu-card">
-                <div class="card-custom p-2 text-center">📚 Matakuliah</div>
+
+            <a href="{{ route('mahasiswa.excel') }}"
+               class="bg-green-600 text-white px-3 py-2 rounded">
+                Mahasiswa Excel
             </a>
+
+            <a href="{{ route('mahasiswa.pdf') }}"
+               class="bg-red-600 text-white px-3 py-2 rounded">
+                Mahasiswa PDF
+            </a>
+
         </div>
+
     </div>
 
-    <!-- CHART -->
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card-custom p-3">
-                <h6>📈 Mahasiswa per Jurusan</h6>
-                <div class="chart-box">
-                    <canvas id="barChart"></canvas>
+    <!-- DATA JURUSAN -->
+    <div class="bg-white rounded-lg shadow p-4">
+
+        <h2 class="text-sm font-bold text-gray-700 mb-3">
+            Data Jurusan
+        </h2>
+
+        <div class="space-y-2 text-sm">
+
+            @foreach($namaJurusan as $i => $nama)
+                <div class="flex justify-between border-b pb-1 text-gray-700">
+                    <span>{{ $nama }}</span>
+                    <span class="font-semibold text-gray-900">
+                        {{ $jumlahMahasiswa[$i] }} mhs
+                    </span>
                 </div>
-            </div>
+            @endforeach
+
         </div>
 
-        <div class="col-md-6">
-            <div class="card-custom p-3">
-                <h6>🥧 Distribusi</h6>
-                <div class="chart-box">
-                    <canvas id="pieChart"></canvas>
-                </div>
-            </div>
-        </div>
     </div>
 
 </div>
 
-<script>
-const labels = @json($namaJurusan);
-const data = @json($jumlahMahasiswa);
-
-function generateColors(count) {
-    let colors = [];
-    for (let i = 0; i < count; i++) {
-        colors.push(`hsl(${i * 60}, 70%, 60%)`);
-    }
-    return colors;
-}
-
-const colors = generateColors(labels.length);
-
-// BAR
-new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-        labels: labels,
-        datasets: [{
-            data: data,
-            backgroundColor: colors,
-            borderRadius: 6
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false, // 🔥 sekarang aman karena ada chart-box
-        plugins: {
-            legend: { display: false }
-        },
-        scales: {
-            x: { ticks: { color: '#e2e8f0' }},
-            y: { ticks: { color: '#e2e8f0' }}
-        }
-    }
-});
-
-// PIE
-new Chart(document.getElementById('pieChart'), {
-    type: 'pie',
-    data: {
-        labels: labels,
-        datasets: [{
-            data: data,
-            backgroundColor: colors
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false
-    }
-});
-</script>
-
-@endsection
+</x-layouts.admin>

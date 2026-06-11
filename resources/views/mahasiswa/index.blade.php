@@ -60,6 +60,17 @@
             </tbody>
         </table>
 
+        <a href="{{route('mahasiswa.print'} }}" target="_blank">
+            Export PDF
+        </a>
+
+        <a href="{{url('/mahasiswa/export-csv'} }}" target="_blank">
+        </a>
+
+</body>
+
+</html>
+
     </div>
 </div>
 @endsection

@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Mahasiswa;
+use Illuminate\Http\Request;
+
+class MahasiswaApi extends Controller
+{
+    // GET ALL DATA
+    public function index()
+    {
+        $mahasiswa = Mahasiswa::with('jurusan')->get();
+
+        return response()->json([
+            'status' => 200,
+            'success' => true,
+            'message' => 'Data mahasiswa berhasil diambil',
+            'result' => $mahasiswa
+        ], 200);
+    }
+
+    // GET DATA BY ID
+    public function show($id)
+    {
+        $mahasiswa = Mahasiswa::with('jurusan')
+            ->where('id_mahasiswa', $id)
+            ->first();
+
+        if (!$mahasiswa) {
+            return response()->json([
+                'status' => 404,
+                'success' => false,
+                'message' => 'Data mahasiswa tidak ditemukan'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => 200,
+            'success' => true,
+            'message' => 'Detail data mahasiswa',
+            'result' => $mahasiswa
+        ], 200);
+    }
+
+    // POST DATA
+    public function store(Request $request)
+    {
+        $mahasiswa = Mahasiswa::create([
+            'nim' => $request->nim,
+            'nama' => $request->nama,
+            'id_jurusan' => $request->id_jurusan
+        ]);
+
+        return response()->json([
+            'status' => 201,
+            'success' => true,
+            'message' => 'Data mahasiswa berhasil ditambahkan',
+            'result' => $mahasiswa
+        ], 201);
+    }
+
+    // UPDATE DATA
+    public function update(Request $request, $id)
+    {
+        $mahasiswa = Mahasiswa::where('id_mahasiswa', $id)->first();
+
+        if (!$mahasiswa) {
+            return response()->json([
+                'status' => 404,
+                'success' => false,
+                'message' => 'Data mahasiswa tidak ditemukan'
+            ], 404);
+        }
+
+        $mahasiswa->update([
+            'nim' => $request->nim,
+            'nama' => $request->nama,
+            'id_jurusan' => $request->id_jurusan
+        ]);
+
+        return response()->json([
+            'status' => 200,
+            'success' => true,
+            'message' => 'Data mahasiswa berhasil diupdate',
+            'result' => $mahasiswa
+        ], 200);
+    }
+
+    // DELETE DATA
+    public function destroy($id)
+    {
+        $mahasiswa = Mahasiswa::where('id_mahasiswa', $id)->first();
+
+        if (!$mahasiswa) {
+            return response()->json([
+                'status' => 404,
+                'success' => false,
+                'message' => 'Data mahasiswa tidak ditemukan'
+            ], 404);
+        }
+
+        $mahasiswa->delete();
+
+        return response()->json([
+            'status' => 200,
+            'success' => true,
+            'message' => 'Data mahasiswa berhasil dihapus'
+        ], 200);
+    }
+}
